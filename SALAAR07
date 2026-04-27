@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salaar Edition - Passport Photo Maker</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#111}header{background:#111827;color:white;padding:16px;text-align:center}.wrap{max-width:850px;margin:auto;padding:14px}.card{background:white;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}button,input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:14px}button{background:#2563eb;color:white;border:none;font-weight:bold}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{width:100%;background:#eee;border:1px solid #ddd;border-radius:10px}.small{font-size:13px;color:#555}@media(max-width:700px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>SALAAR EDITION</h1><h2>Passport Photo Maker</h2><p>1.35in × 1.7in | 5 photos in one line</p></header>
+<div class="wrap">
+<div class="card">
+<h3>Upload Passport Photo</h3>
+<input type="file" accept="image/*" onchange="loadPassport(event)">
+<div class="row">
+<select id="bgColor" onchange="makePassport(lastCount)">
+<option value="#fff">White Background</option>
+<option value="#fff44f">Yellow Background</option>
+<option value="#87ceeb">Sky Blue Background</option>
+<option value="#d9f0ff">Light Blue Background</option>
+</select>
+<label>Brightness <input id="bright" type="range" min="80" max="140" value="110" oninput="makePassport(lastCount)"></label>
+<label>Smooth <input id="smooth" type="range" min="0" max="2" value="1" oninput="makePassport(lastCount)"></label>
+<label>Crop Zoom <input id="cropZoom" type="range" min="80" max="150" value="105" oninput="makePassport(lastCount)"></label>
+<label>Move Left/Right <input id="moveX" type="range" min="-120" max="120" value="0" oninput="makePassport(lastCount)"></label>
+<label>Move Up/Down <input id="moveY" type="range" min="-160" max="160" value="0" oninput="makePassport(lastCount)"></label>
+</div>
+<label><input id="stroke" type="checkbox" checked onchange="makePassport(lastCount)"> Border/Stroke</label>
+<button onclick="makePassport(5)">Make 5 Pieces</button>
+<button onclick="makePassport(10)">Make 10 Pieces</button>
+<button onclick="makePassport(15)">Make 15 Pieces</button>
+<button onclick="makePassport(20)">Make 20 Pieces</button>
+<canvas id="sheet" width="2480" height="3508"></canvas>
+<button onclick="download('sheet','passport_sheet.png')">Download Passport Sheet</button>
+<p class="small">Photo upar se start hoga taaki paper kam waste ho. Move Up/Down se hair cut set kar sakte ho.</p>
+</div>
+</div>
+<script>
+let passImg=null,lastCount=5;
+function loadPassport(e){let f=e.target.files[0];if(!f)return;passImg=new Image();passImg.onload=()=>makePassport(lastCount);passImg.src=URL.createObjectURL(f)}
+function makePassport(n){
+lastCount=n;if(!passImg)return;
+let c=sheet,x=c.getContext('2d');
+x.fillStyle='white';x.fillRect(0,0,c.width,c.height);
+let pw=405,ph=510,g=18,cols=5;
+let sx=45;      // left margin kam
+let sy=35;      // top margin kam, paper waste kam
+for(let i=0;i<n;i++){
+let px=sx+(i%cols)*(pw+g);
+let py=sy+Math.floor(i/cols)*(ph+g);
+x.fillStyle=bgColor.value;x.fillRect(px,py,pw,ph);
+x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality=smooth.value==2?'high':'medium';
+x.filter=`brightness(${bright.value}%) blur(${smooth.value==2?0.2:0}px)`;
+let r=Math.max(pw/passImg.width,ph/passImg.height)*(cropZoom.value/100);
+let nw=passImg.width*r,nh=passImg.height*r;
+x.drawImage(passImg,px+(pw-nw)/2+Number(moveX.value),py+(ph-nh)/2+Number(moveY.value),nw,nh);
+x.restore();
+if(stroke.checked){x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(px,py,pw,ph)}
+}}
+function download(id,name){let a=document.createElement('a');a.download=name;a.href=document.getElementById(id).toDataURL('image/png');a.click()}
+</script>
+</body>
+</html>
